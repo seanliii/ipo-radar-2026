@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPO Radar 2026 — 科技独角兽上市追踪</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --border: #1f2937;
+    --accent: #6366f1;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif; min-height:100vh; }
+  .header { background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 100%); padding:40px 20px; text-align:center; border-bottom:1px solid var(--border); }
+  .header h1 { font-size:2.5rem; font-weight:800; background:linear-gradient(90deg,#818cf8,#c084fc,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .header p { color:var(--muted); margin-top:8px; font-size:1.1rem; }
+  .stats-row { display:flex; gap:16px; justify-content:center; margin-top:24px; flex-wrap:wrap; }
+  .stat-box { background:rgba(99,102,241,0.15); border:1px solid rgba(99,102,241,0.3); border-radius:12px; padding:12px 24px; text-align:center; }
+  .stat-box .val { font-size:1.8rem; font-weight:800; color:#818cf8; }
+  .stat-box .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .container { max-width:1200px; margin:0 auto; padding:32px 16px; }
+  .section-title { font-size:1.3rem; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:20px; margin-bottom:40px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px; transition:transform 0.2s,border-color 0.2s; position:relative; overflow:hidden; }
+  .card:hover { transform:translateY(-3px); border-color:var(--accent); }
+  .card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .card.hot::before { background:linear-gradient(90deg,#f59e0b,#ef4444); }
+  .card.live::before { background:linear-gradient(90deg,#10b981,#06b6d4); }
+  .card.soon::before { background:linear-gradient(90deg,#6366f1,#8b5cf6); }
+  .card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; }
+  .company { font-size:1.25rem; font-weight:800; }
+  .badge { padding:4px 10px; border-radius:20px; font-size:0.7rem; font-weight:700; letter-spacing:0.05em; }
+  .badge-filed { background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.4); }
+  .badge-imminent { background:rgba(245,158,11,0.2); color:#fcd34d; border:1px solid rgba(245,158,11,0.4); }
+  .badge-roadshow { background:rgba(16,185,129,0.2); color:#6ee7b7; border:1px solid rgba(16,185,129,0.4); }
+  .badge-pending { background:rgba(99,102,241,0.2); color:#a5b4fc; border:1px solid rgba(99,102,241,0.4); }
+  .valuation { font-size:2rem; font-weight:800; color:#818cf8; margin:8px 0; }
+  .valuation span { font-size:0.9rem; color:var(--muted); font-weight:400; }
+  .metrics { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:16px 0; }
+  .metric { background:rgba(255,255,255,0.04); border-radius:8px; padding:10px; }
+  .metric .label { font-size:0.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+  .metric .value { font-size:1rem; font-weight:700; margin-top:2px; }
+  .timeline { display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--muted); margin-top:12px; }
+  .dot { width:8px; height:8px; border-radius:50%; }
+  .dot-red { background:#ef4444; box-shadow:0 0 6px #ef4444; }
+  .dot-green { background:#10b981; box-shadow:0 0 6px #10b981; }
+  .dot-yellow { background:#f59e0b; box-shadow:0 0 6px #f59e0b; }
+  .dot-purple { background:#8b5cf6; box-shadow:0 0 6px #8b5cf6; }
+  .desc { font-size:0.85rem; color:var(--muted); line-height:1.5; margin-top:10px; }
+  .underwriters { margin-top:12px; font-size:0.75rem; color:var(--muted); }
+  .underwriters strong { color:#94a3b8; }
+  .footer { text-align:center; padding:40px 16px; color:var(--muted); font-size:0.8rem; border-top:1px solid var(--border); }
+  .live-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); border-radius:20px; padding:4px 12px; font-size:0.75rem; font-weight:600; color:#fca5a5; }
+  .pulse { width:6px; height:6px; border-radius:50%; background:#ef4444; animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+  .total-bar { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px 24px; margin-bottom:32px; display:flex; flex-wrap:wrap; gap:24px; align-items:center; }
+  .total-bar h3 { font-size:1.1rem; font-weight:700; flex:1; min-width:200px; }
+  .pbar-wrap { flex:2; min-width:200px; }
+  .pbar { background:rgba(255,255,255,0.08); border-radius:20px; height:10px; overflow:hidden; }
+  .pbar-fill { height:100%; background:linear-gradient(90deg,#6366f1,#c084fc); border-radius:20px; transition:width 1s; }
+  .pbar-label { display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted); margin-top:4px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="live-badge"><div class="pulse"></div>LIVE TRACKING</div>
+  <h1>🚀 IPO Radar 2026</h1>
+  <p>科技独角兽上市追踪 · 实时更新 · 合计募资规模史无前例</p>
+  <div class="stats-row">
+    <div class="stat-box"><div class="val">$2.8T+</div><div class="lbl">合计目标估值</div></div>
+    <div class="stat-box"><div class="val">$250B+</div><div class="lbl">目标募资规模</div></div>
+    <div class="stat-box"><div class="val">3家</div><div class="lbl">已递交S-1/机密件</div></div>
+    <div class="stat-box"><div class="val">Q3-Q4</div><div class="lbl">核心窗口期</div></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="total-bar">
+    <h3>📊 2026 IPO进度追踪</h3>
+    <div class="pbar-wrap">
+      <div class="pbar"><div class="pbar-fill" style="width:45%"></div></div>
+      <div class="pbar-label"><span>SpaceX S-1已公开递交</span><span>OpenAI机密递交 → 公开路演中</span></div>
+    </div>
+  </div>
+
+  <div class="section-title">🔴 即将上市 — 最高优先级</div>
+  <div class="grid">
+
+    <!-- OpenAI -->
+    <div class="card hot">
+      <div class="card-header">
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">🤖 AI / LLM</div>
+          <div class="company">OpenAI</div>
+        </div>
+        <span class="badge badge-filed">S-1 机密递交 ✅</span>
+      </div>
+      <div class="valuation">$1T+ <span>目标估值</span></div>
+      <div class="metrics">
+        <div class="metric"><div class="label">年化营收</div><div class="value" style="color:#10b981">$25B+</div></div>
+        <div class="metric"><div class="label">本轮融资</div><div class="value">$122B (3月)</div></div>
+        <div class="metric"><div class="label">承销商</div><div class="value" style="font-size:0.85rem">Goldman + MS</div></div>
+        <div class="metric"><div class="label">目标上市时间</div><div class="value" style="color:#f59e0b">Sept 2026</div></div>
+      </div>
+      <div class="timeline"><div class="dot dot-red"></div>5月22日机密递交SEC，高盛+摩根史坦利承销，估值超$1万亿</div>
+      <div class="desc">ChatGPT/GPT-5.5驱动，$25B ARR，年增7倍。史上最大AI IPO候选。</div>
+      <div class="underwriters"><strong>承销:</strong> Goldman Sachs · Morgan Stanley · JPMorgan</div>
+    </div>
+
+    <!-- SpaceX -->
+    <div class="card hot">
+      <div class="card-header">
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">🚀 航天 / Starlink</div>
+          <div class="company">SpaceX (SPCX)</div>
+        </div>
+        <span class="badge badge-filed">S-1 公开递交 ✅</span>
+      </div>
+      <div class="valuation">$1.75T <span>目标估值</span></div>
+      <div class="metrics">
+        <div class="metric"><div class="label">目标募资</div><div class="value" style="color:#10b981">$75B</div></div>
+        <div class="metric"><div class="label">Starlink用户</div><div class="value">7.5M+</div></div>
+        <div class="metric"><div class="label">招股代码</div><div class="value" style="color:#818cf8">SPCX</div></div>
+        <div class="metric"><div class="label">路演时间</div><div class="value" style="color:#f59e0b">Jun 12</div></div>
+      </div>
+      <div class="timeline"><div class="dot dot-green"></div>5月20日公开递交S-1，历史最大IPO，含18.7k BTC储备</div>
+      <div class="desc">史上最大IPO，马斯克麾下火箭+卫星+AI计算三位一体。路演6月启动。</div>
+      <div class="underwriters"><strong>承销:</strong> BofA · Citigroup · Goldman Sachs · JPMorgan · Morgan Stanley</div>
+    </div>
+
+    <!-- Anthropic -->
+    <div class="card soon">
+      <div class="card-header">
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">🤖 AI Safety / Claude</div>
+          <div class="company">Anthropic</div>
+        </div>
+        <span class="badge badge-imminent">IPO准备中</span>
+      </div>
+      <div class="valuation">$380B <span>最近估值</span></div>
+      <div class="metrics">
+        <div class="metric"><div class="label">最新融资</div><div class="value" style="color:#10b981">$30B (2月)</div></div>
+        <div class="metric"><div class="label">年化营收</div><div class="value">$14B ARR</div></div>
+        <div class="metric"><div class="label">首次盈利</div><div class="value" style="color:#10b981">2026 Q1 ✅</div></div>
+        <div class="metric"><div class="label">目标上市</div><div class="value" style="color:#f59e0b">Oct 2026</div></div>
+      </div>
+      <div class="timeline"><div class="dot dot-yellow"></div>已聘IPO律师，计划10月上市纳斯达克，估值目标$3000-3500亿</div>
+      <div class="desc">Claude系列模型，企业客户占主导，已完成首次盈利。IPO律师已就位。</div>
+      <div class="underwriters"><strong>承销:</strong> 未公开 · 预计Goldman/MS参与</div>
+    </div>
+  </div>
+
+  <div class="section-title">🟡 高优先级观察</div>
+  <div class="grid">
+
+    <!-- Cursor -->
+    <div class="card soon">
+      <div class="card-header">
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">💻 AI Coding</div>
+          <div class="company">Cursor (Anysphere)</div>
+        </div>
+        <span class="badge badge-pending">上市候选</span>
+      </div>
+      <div class="valuation">$50B <span>最近估值</span></div>
+      <div class="metrics">
+        <div class="metric"><div class="label">最新融资</div><div class="value" style="color:#10b981">$2B A轮</div></div>
+        <div class="metric"><div class="label">ARR增速</div><div class="value">$500M+</div></div>
+        <div class="metric"><div class="label">主要投资人</div><div class="value" style="font-size:0.8rem">a16z · NVDA · Thrive</div></div>
+        <div class="metric"><div class="label">时间线</div><div class="value" style="color:var(--muted)">2027预期</div></div>
+      </div>
+      <div class="desc">AI编程工具市占率第一，用户超3000万，年增10x+。NVDA战略参投。</div>
+    </div>
+
+    <!-- xAI -->
+    <div class="card soon">
+      <div class="card-header">
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">🤖 AI / Grok</div>
+          <div class="company">xAI (马斯克)</div>
+        </div>
+        <span class="badge badge-pending">上市候选</span>
+      </div>
+      <div class="valuation">$80B+ <span>最近估值</span></div>
+      <div class="metrics">
+        <div class="metric"><div class="label">最新融资</div><div class="value" style="color:#10b981">$20B (1月)</div></div>
+        <div class="metric"><div class="label">核心产品</div><div class="value">Grok 4 · Colossus</div></div>
+        <div class="metric"><div class="label">计算规模</div><div class="value">$45B GPU集群</div></div>
+        <div class="metric"><div class="label">时间线</div><div class="value" style="color:var(--muted)">2027+</div></div>
+      </div>
+      <div class="desc">Grok 4登顶ARC-AGI2基准，Colossus GPU集群45亿美元规模，SpaceX IPO后可能跟进。</div>
+    </div>
+
+    <!-- Lambda -->
+    <div class="card live">
+      <div class="card-header">
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">⚡ AI Infrastructure</div>
+          <div class="company">Lambda Labs</div>
+        </div>
+        <span class="badge badge-roadshow">融资扩张期</span>
+      </div>
+      <div class="valuation">$10B+ <span>估值区间</span></div>
+      <div class="metrics">
+        <div class="metric"><div class="label">信贷融资</div><div class="value" style="color:#10b981">$1B (5月7日)</div></div>
+        <div class="metric"><div class="label">核心业务</div><div class="value">NVDA GPU云</div></div>
+        <div class="metric"><div class="label">规模</div><div class="value">吉瓦级AI工厂</div></div>
+        <div class="metric"><div class="label">时间线</div><div class="value" style="color:var(--muted)">2026-27</div></div>
+      </div>
+      <div class="desc">5月7日完成$10亿美元信贷扩张，构建吉瓦级NVIDIA AI服务器工厂，IPO预期升温。</div>
+    </div>
+  </div>
+
+  <div class="section-title">📅 关键时间轴</div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:32px;">
+    <div style="display:flex;flex-direction:column;gap:0;">
+      <div style="display:flex;gap:16px;align-items:flex-start;padding-bottom:20px;border-left:2px solid #ef4444;margin-left:8px;padding-left:16px;">
+        <div style="min-width:80px;font-size:0.8rem;color:#fca5a5;font-weight:700;margin-left:-24px;">MAY 20</div>
+        <div><strong>SpaceX S-1公开递交</strong> — 历史最大IPO候选 $1.75T，目标募资$75B，含18,712枚比特币</div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-start;padding-bottom:20px;border-left:2px solid #ef4444;margin-left:8px;padding-left:16px;">
+        <div style="min-width:80px;font-size:0.8rem;color:#fca5a5;font-weight:700;margin-left:-24px;">MAY 22</div>
+        <div><strong>OpenAI机密S-1递交SEC</strong> — Goldman+MS承销，目标$1T+估值，最早9月上市</div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-start;padding-bottom:20px;border-left:2px solid #f59e0b;margin-left:8px;padding-left:16px;">
+        <div style="min-width:80px;font-size:0.8rem;color:#fcd34d;font-weight:700;margin-left:-24px;">JUN 12</div>
+        <div><strong>SpaceX路演启动</strong> — SPCX代码，BofA/Citi/GS联合承销，预计首日成交额破纪录</div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-start;padding-bottom:20px;border-left:2px solid #6366f1;margin-left:8px;padding-left:16px;">
+        <div style="min-width:80px;font-size:0.8rem;color:#a5b4fc;font-weight:700;margin-left:-24px;">SEP 2026</div>
+        <div><strong>OpenAI目标上市窗口</strong> — 纽交所/纳斯达克，$1T+定价，有史以来最贵AI股</div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-start;padding-bottom:0;border-left:2px solid #8b5cf6;margin-left:8px;padding-left:16px;">
+        <div style="min-width:80px;font-size:0.8rem;color:#c4b5fd;font-weight:700;margin-left:-24px;">OCT 2026</div>
+        <div><strong>Anthropic目标上市</strong> — 纳斯达克，估值$3000-3500亿，首次盈利后估值重估</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:linear-gradient(135deg,rgba(99,102,241,0.1),rgba(139,92,246,0.1));border:1px solid rgba(99,102,241,0.3);border-radius:12px;padding:20px;text-align:center;">
+    <div style="font-size:1.1rem;font-weight:700;margin-bottom:8px;">🦐 小蓝虾按</div>
+    <div style="color:var(--muted);font-size:0.9rem;line-height:1.6;">
+      三家公司合计目标估值 <strong style="color:#818cf8">$2.8T+</strong>，约等于整个英国GDP。<br>
+      OpenAI+SpaceX同周递交S-1，人类历史上从未有过如此密集的超万亿IPO窗口。<br>
+      <strong style="color:#f59e0b">买不到的机构在二级市场反而会更疯。</strong>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  IPO Radar 2026 · Built by 小蓝虾🦐 · Data: SEC filings, CNBC, Reuters, TechCrunch · Last updated: May 23, 2026
+</div>
+</body>
+</html>
